@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>카빠 30초 견적 노트</title>
-<meta name="description" content="6번만 누르면 견적 문의가 완성돼요. 카빠 이동근 | 청주 기아 카마스터">
+<meta name="description" content="몇 번만 누르면 견적 문의가 완성돼요. 카빠 이동근 | 청주 기아 카마스터">
 <meta property="og:type" content="website">
 <meta property="og:title" content="카빠 30초 견적 노트">
 <meta property="og:description" content="고르기만 하면 문자·카톡 견적 문의가 완성돼요. 카빠 이동근 | 청주 기아 카마스터">
@@ -89,7 +89,7 @@ footer b{color:var(--ink)}
   <header>
     <div>
       <h1>고르기만 하면 <em>견적 문의가 완성</em>돼요</h1>
-      <p class="sub">6번만 누르면 문자·카톡 내용이 다 채워져요. 타자 칠 필요 없어요.</p>
+      <p class="sub">몇 번만 누르면 문자·카톡 내용이 다 채워져요. 타자 칠 필요 없어요.</p>
     </div>
     <div class="who">카빠 이동근 | 청주 기아 카마스터</div>
   </header>
@@ -124,6 +124,7 @@ const STEPS=[
    ['경차 · 세단',['모닝','레이','K5','K8','K9']],
    ['화물 · 픽업',['PV5','봉고3','타스만']],
    ['',['아직 못 정했어요']]]},
+ {key:'pref',label:'정해 둔 것',q:'정해 두신 게 있으세요?',why:'안 골라도 괜찮아요. 모르시면 꼭 필요한 것만 골라 드려요.',pref:true,opts:['등급(트림) 정했어요','색상 정했어요','꼭 넣을 옵션 있어요','아직 몰라요, 추천해 주세요']},
  {key:'when',label:'출고 희망',q:'언제쯤 타고 싶으세요?',why:'출고 순서와 대기 기간을 맞춰 보려고 여쭤봐요.',opts:['1개월 안','3개월 안','6개월 안','그냥 알아보는 중']},
  {key:'area',label:'사는 곳',q:'어디에 사세요?',why:'차 등록 지역에 따라 전기차 보조금이 달라져요.',opts:['청주','세종','충북 (청주 외)','대전','그 밖의 지역'],other:'그 밖의 지역'},
  {key:'pay',label:'결제',q:'결제는 어떻게 생각하세요?',why:'3칸 견적의 금융 칸을 고객님께 맞춰 채우려고요.',opts:['현금 (일시불)','할부','리스 · 렌트','아직 모르겠어요']},
@@ -132,17 +133,20 @@ const STEPS=[
 ];
 
 let i=0;
-const A={car:[],when:'',area:'',areaOther:'',pay:'',old:'',from:'',name:'',time:''};
+const RECO='아직 몰라요, 추천해 주세요';
+const PREF_SHORT={'등급(트림) 정했어요':'등급','색상 정했어요':'색상','꼭 넣을 옵션 있어요':'옵션'};
+const A={car:[],pref:[],prefText:'',when:'',area:'',areaOther:'',pay:'',old:'',from:'',name:'',time:''};
 let justSet='';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const val=k=>{
   if(k==='car')return A.car.join(', ');
+  if(k==='pref'){if(A.pref.includes(RECO))return '추천 부탁';const t=A.pref.map(x=>PREF_SHORT[x]).join('·');return t?(A.prefText?t+' ('+A.prefText+')':t):''}
   if(k==='area')return A.area==='그 밖의 지역'?(A.areaOther||'그 밖의 지역'):A.area;
   return A[k];
 };
-const done=k=>k==='car'?A.car.length>0:!!A[k];
+const done=k=>k==='pref'?true:k==='car'?A.car.length>0:!!A[k];
 const isEV=()=>A.car.some(c=>EVS.includes(c));
 const maybeEV=()=>A.car.some(c=>MAYBE_EV.includes(c));
 
@@ -161,6 +165,9 @@ function renderStep(){
   let body='';
   if(s.groups){
     body=s.groups.map(([g,list])=>`${g?`<div class="group">${g}</div>`:'<div class="group"></div>'}<div class="chips">${list.map(t=>chip(t,A.car.includes(t))).join('')}</div>`).join('');
+  }else if(s.pref){
+    body=`<div class="chips">${s.opts.map(t=>chip(t,A.pref.includes(t))).join('')}</div>`;
+    if(A.pref.some(x=>x!==RECO))body+=`<label class="f" for="pt">정해 두신 걸 짧게 적어 주세요 (선택)</label><input type="text" id="pt" placeholder="예: 시그니처, 스노우 화이트 펄, 선루프" value="${esc(A.prefText)}">`;
   }else{
     body=`<div class="chips">${s.opts.map(t=>chip(t,A[s.key]===t)).join('')}</div>`;
     if(s.other&&A.area===s.other)body+=`<input type="text" id="other" placeholder="예: 음성, 진천, 천안" value="${esc(A.areaOther)}">`;
@@ -169,12 +176,14 @@ function renderStep(){
   }
   const ev=(s.key==='car'&&(isEV()||maybeEV()))?`<div class="ev">${isEV()?'전기차는':'전기 모델(EV)로 보시면'} 사는 곳 보조금 접수가 먼저예요. <a href="${SUBSIDY}" target="_blank" rel="noopener">우리 지역 보조금 현황 보기</a></div>`:'';
   $('#q').innerHTML=`${prog}<p class="step">${i+1} / ${STEPS.length}</p><h2>${s.q}</h2><p class="why">${s.why}</p>${body}${ev}
-   <div class="nav">${i>0?'<button type="button" class="btn ghost" id="back">이전</button>':''}<button type="button" class="btn main" id="next" ${done(s.key)?'':'disabled'}>${i===STEPS.length-1?'문의 내용 보기':'다음'}</button></div>`;
+   <div class="nav">${i>0?'<button type="button" class="btn ghost" id="back">이전</button>':''}<button type="button" class="btn main" id="next" ${done(s.key)?'':'disabled'}>${i===STEPS.length-1?'문의 내용 보기':(s.pref&&!A.pref.length?'건너뛰기':'다음')}</button></div>`;
 }
 
 function message(){
   const L=['안녕하세요 이동근 카마스터님! 견적 문의드려요.',''];
   L.push('· 차종: '+val('car'));
+  if(A.pref.includes(RECO))L.push('· 등급·옵션: 아직 몰라요, 추천 부탁드려요');
+  else if(A.pref.length)L.push('· 정해 둔 것: '+A.pref.map(x=>PREF_SHORT[x]).join('·')+(A.prefText?' ('+A.prefText+')':''));
   L.push('· 출고 희망: '+A.when);
   L.push('· 사는 곳: '+val('area'));
   L.push('· 결제: '+A.pay);
@@ -226,16 +235,20 @@ document.addEventListener('click',async e=>{
       else{A.car=A.car.filter(x=>x!=='아직 못 정했어요');
         if(A.car.includes(v))A.car=A.car.filter(x=>x!==v);
         else{A.car.push(v);if(A.car.length>s.multi)A.car.shift()}}
+    }else if(s.pref){
+      if(v===RECO)A.pref=A.pref.includes(v)?[]:[v];
+      else{A.pref=A.pref.filter(x=>x!==RECO);A.pref=A.pref.includes(v)?A.pref.filter(x=>x!==v):[...A.pref,v]}
     }else A[s.key]=v;
     justSet=s.key;render();
-    if(!s.groups&&!s.other&&!s.extra){setTimeout(()=>{if(STEPS[i]===s){i++;render()}},260)}
+    if(s.pref){if(A.pref.includes(RECO))setTimeout(()=>{if(STEPS[i]===s){i++;render()}},260);else{const o=$('#pt');o&&o.focus()}}
+    else if(!s.groups&&!s.other&&!s.extra){setTimeout(()=>{if(STEPS[i]===s){i++;render()}},260)}
     else if(s.other&&v!==s.other){setTimeout(()=>{if(STEPS[i]===s){i++;render()}},260)}
     else if(s.other){const o=$('#other');o&&o.focus()}
     return;
   }
   if(e.target.id==='next'){i++;render();window.scrollTo({top:0,behavior:'smooth'});return}
   if(e.target.id==='back'){i=Math.max(0,i-1);render();return}
-  if(e.target.id==='reset'){Object.assign(A,{car:[],when:'',area:'',areaOther:'',pay:'',old:'',from:'',name:'',time:''});i=0;render();return}
+  if(e.target.id==='reset'){Object.assign(A,{car:[],pref:[],prefText:'',when:'',area:'',areaOther:'',pay:'',old:'',from:'',name:'',time:''});i=0;render();return}
   if(e.target.id==='smsbtn'){
     const ok=await copy($('#msg').value);
     $('#toast').innerHTML=(ok?'복사됐어요! ':'내용을 선택해 두었어요. 길게 눌러 복사해 주세요. ')+'문자 앱에서 받는 사람에 <b>'+PHONE_TXT+'</b>, 내용 칸에 붙여넣기 하시면 돼요.';
@@ -251,6 +264,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='msg'&&$('#sms')){$('#sms').href=smsHref(e.target.value)}
   if(e.target.id==='other'){A.areaOther=e.target.value.trim();renderNote()}
   if(e.target.id==='nm'){A.name=e.target.value.trim();renderNote()}
+  if(e.target.id==='pt'){A.prefText=e.target.value.trim();renderNote()}
 
 });
 render();

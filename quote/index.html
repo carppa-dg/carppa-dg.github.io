@@ -74,7 +74,9 @@ background-image:repeating-linear-gradient(var(--paper) 0 37px,var(--line) 37px 
 textarea{width:100%;font:15px/1.6 "Noto Sans KR",sans-serif;min-height:210px;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);resize:vertical;margin-top:8px}
 .send{display:grid;gap:10px;margin-top:14px}
 .btn.kakao{background:#fee500;color:#191600}
-.btn.sms{background:var(--greenbg);color:#fff}
+.btn.sms{background:var(--greenbg);color:#fff;min-height:56px;font-size:18px}
+.kguide{border:1.5px dashed #c9a800;border-radius:14px;padding:12px 14px;background:light-dark(#fffbe0,#2a2814);font-size:15px}
+.kguide ol{margin:6px 0 10px;padding-left:20px}.kguide .btn{width:100%}
 .tip{font-size:13px;color:var(--soft);margin:6px 0 0}
 .toast{min-height:20px;font-size:14px;color:var(--green);font-weight:600;margin-top:6px}
 footer{margin-top:26px;font-size:13px;color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between}
@@ -194,8 +196,12 @@ function renderResult(){
    <textarea id="msg" aria-label="보낼 내용 (고쳐도 돼요)">${esc(t)}</textarea>
    <div class="send">
      <a class="btn sms" id="sms" href="${smsHref(t)}">문자로 보내기</a>
-     <button type="button" class="btn kakao" id="kakao">카톡으로 보내기</button>
-     <p class="tip" style="margin:-4px 0 4px;text-align:center">카톡은 내용이 자동 복사돼요. 열린 대화창에 <b>길게 눌러 붙여넣기</b>만 하세요.</p>
+     <button type="button" class="btn kakao" id="kakao">카톡으로 보낼게요</button>
+     <div class="kguide" id="kguide" hidden>
+       <b id="kmsg">내용이 복사됐어요!</b>
+       <ol><li>아래 버튼으로 오픈카톡에 <b>입장</b>해 주세요 (닉네임 그대로 괜찮아요)</li><li>입력칸을 <b>길게 눌러 붙여넣기</b> → 보내기</li></ol>
+       <a class="btn kakao" href="${OPENCHAT}" target="_blank" rel="noopener">오픈카톡 열기</a>
+     </div>
    </div>
    <div class="toast" id="toast"></div>
    <p class="tip">문자 앱이 안 열리면 <b>${PHONE_TXT}</b> 로 위 내용을 붙여넣어 보내 주세요.</p>
@@ -237,8 +243,8 @@ document.addEventListener('click',async e=>{
   }
   if(e.target.id==='kakao'){
     const ok=await copy($('#msg').value);
-    $('#toast').textContent=ok?'복사됐어요! 열린 카톡 대화창에 붙여넣기만 하세요.':'내용을 선택해 두었어요. 길게 눌러 복사한 뒤 카톡에 붙여넣어 주세요.';
-    setTimeout(()=>{location.href=OPENCHAT},ok?400:1500);
+    $('#kmsg').textContent=ok?'내용이 복사됐어요!':'위 내용을 길게 눌러 복사해 주세요.';
+    const g=$('#kguide');g.hidden=false;g.scrollIntoView({behavior:'smooth',block:'center'});
   }
 });
 document.addEventListener('input',e=>{

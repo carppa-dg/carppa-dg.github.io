@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>카빠 30초 견적 노트</title>
+<meta name="description" content="6번만 누르면 견적 문의가 완성돼요. 카빠 이동근 | 청주 기아 카마스터">
+<meta property="og:type" content="website">
+<meta property="og:title" content="카빠 30초 견적 노트">
+<meta property="og:description" content="고르기만 하면 문자·카톡 견적 문의가 완성돼요. 카빠 이동근 | 청주 기아 카마스터">
+<meta property="og:image" content="https://carppa-dg.github.io/quote/og.png">
+<meta property="og:url" content="https://carppa-dg.github.io/quote/">
+<meta name="theme-color" content="#1f4d3a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 동네 카마스터가 손으로 받아 적는 상담 노트, 다정하고 짧게
+IDEA: 고객이 고를 때마다 '아빠의 상담 노트'에 손글씨로 적히고, 끝나면 그대로 문자가 됨
+PICTURE: 미색 노트 한 장(줄 + 손글씨 답) — 마지막엔 비어 있는 3칸 견적서
+COLOUR and TYPE: 미색 종이 #f6f1e4, 딥그린 #1f4d3a, 주황 형광펜 #f2a541 / Noto Sans KR + Nanum Pen Script
+LAYOUT: 질문 카드 한 장씩(큰 버튼), 옆(폰은 아래)에 노트가 채워짐
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f1e4,#17201b);--paper:light-dark(#fffdf6,#1f2a24);--ink:light-dark(#1d2520,#ece6d6);
+--soft:light-dark(#6b6a5f,#a9b0a5);--green:light-dark(#1f4d3a,#8fd1ad);--greenbg:light-dark(#1f4d3a,#2f6a50);
+--line:light-dark(#e4dcc6,#33423a);--hl:light-dark(#f7d58f,#7a5a1e);--accent:#f2a541;--chip:light-dark(#fff,#24312a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1080px;margin:0 auto;padding:clamp(18px,4vw,44px) max(4vw,14px) 40px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 20px;margin-bottom:18px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.08;margin:0;letter-spacing:-.02em;text-wrap:balance}
+h1 em{font-style:normal;background:linear-gradient(transparent 58%,var(--hl) 58%)}
+.sub{color:var(--soft);margin:6px 0 0}
+.who{font-size:14px;color:var(--green);font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px);box-shadow:0 10px 30px -18px rgba(0,0,0,.35)}
+.prog{display:flex;gap:6px;margin-bottom:16px}.prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}.prog i.on{background:var(--green)}
+.step{font-size:14px;color:var(--soft);margin:0 0 4px}
+h2{font-size:24px;line-height:1.25;margin:0 0 4px}
+.why{font-size:14px;color:var(--soft);margin:0 0 16px}
+.group{font-size:13px;color:var(--soft);margin:14px 0 6px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:16px;min-height:46px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--green)}
+.chip[aria-pressed=true]{background:var(--greenbg);border-color:var(--greenbg);color:#fff}
+.chip:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=text]{font:inherit;font-size:16px;width:100%;min-height:46px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);margin-top:10px}
+label.f{display:block;font-size:14px;font-weight:600;margin-top:14px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+.btn{font:inherit;font-weight:600;min-height:48px;padding:10px 20px;border-radius:14px;border:0;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.main{background:var(--greenbg);color:#fff;flex:1}.btn.main[disabled]{opacity:.4;cursor:default}
+.btn.ghost{background:transparent;color:var(--soft);border:1.5px solid var(--line)}
+.ev{margin-top:14px;padding:12px 14px;border-radius:12px;background:light-dark(#eaf3ee,#24382d);font-size:14px}
+.ev a{color:var(--green);font-weight:600}
+/* 상담 노트 */
+.note{position:relative;background:var(--paper);border-radius:6px 18px 18px 6px;padding:22px 20px 22px 46px;border:1px solid var(--line);
+background-image:repeating-linear-gradient(var(--paper) 0 37px,var(--line) 37px 38px);box-shadow:0 14px 30px -20px rgba(0,0,0,.45)}
+.note::before{content:"";position:absolute;left:28px;top:0;bottom:0;width:2px;background:light-dark(#efb1a4,#7a4a42)}
+.note h3{margin:0;font:28px/38px "Nanum Pen Script",cursive;color:var(--green)}
+.note dl{margin:0;display:grid;grid-template-columns:auto 1fr;column-gap:12px}
+.note dt{font-size:13px;line-height:38px;color:var(--soft);white-space:nowrap}
+.note dd{margin:0;font:27px/38px "Nanum Pen Script",cursive;color:var(--ink);overflow-wrap:anywhere}
+.note dd.empty{color:light-dark(#cfc6ae,#465449)}
+.note dd.new{animation:write .5s ease-out}
+@keyframes write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion:reduce){.note dd.new{animation:none}}
+.sign{font:24px/38px "Nanum Pen Script",cursive;color:var(--green);text-align:right}
+/* 결과 */
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 4px}
+.three div{border:1.5px dashed var(--green);border-radius:12px;padding:10px 8px;text-align:center;font-size:14px;font-weight:600;color:var(--green)}
+.three small{display:block;font:22px/1.2 "Nanum Pen Script",cursive;color:var(--soft);margin-top:4px}
+textarea{width:100%;font:15px/1.6 "Noto Sans KR",sans-serif;min-height:210px;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);resize:vertical;margin-top:8px}
+.send{display:grid;gap:10px;margin-top:14px}
+.btn.kakao{background:#fee500;color:#191600}
+.btn.sms{background:var(--greenbg);color:#fff}
+.tip{font-size:13px;color:var(--soft);margin:6px 0 0}
+.toast{min-height:20px;font-size:14px;color:var(--green);font-weight:600;margin-top:6px}
+footer{margin-top:26px;font-size:13px;color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between}
+footer b{color:var(--ink)}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.note{order:2}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>고르기만 하면 <em>견적 문의가 완성</em>돼요</h1>
+      <p class="sub">6번만 누르면 문자·카톡 내용이 다 채워져요. 타자 칠 필요 없어요.</p>
+    </div>
+    <div class="who">카빠 이동근 | 청주 기아 카마스터</div>
+  </header>
+
+  <div class="grid">
+    <section class="card" id="q" aria-live="polite"></section>
+    <aside class="note" aria-label="상담 노트">
+      <h3>카빠 상담 노트</h3>
+      <dl id="noteList"></dl>
+      <div class="sign">- 이동근이 받아 적는 중</div>
+    </aside>
+  </div>
+
+  <footer>
+    <span>이 페이지는 아무것도 저장하지 않아요. 고객님이 직접 보내기를 눌러야 전달돼요.</span>
+    <span><b>010-8300-8575</b> · 기아 하나대리점</span>
+  </footer>
+</div>
+
+<script>
+{
+const PHONE='01083008575', PHONE_TXT='010-8300-8575';
+const OPENCHAT='https://open.kakao.com/o/sPaCiZki';
+const SUBSIDY='https://claude.ai/artifact/GAn1Y8sfqcVedGdia5dPyS';
+const EVS=['EV3','EV4','EV5','EV6','EV9','PV5'];
+const MAYBE_EV=['레이','봉고3'];
+
+const STEPS=[
+ {key:'car',label:'차종',q:'어떤 차를 보고 계세요?',why:'비교 중이시면 2개까지 골라 주세요. EV·GT·특장·택시 모델도 같은 차 이름으로 골라 주시면 돼요.',multi:2,groups:[
+   ['전기차',['EV3','EV4','EV5','EV6','EV9']],
+   ['SUV · RV',['셀토스','니로','스포티지','쏘렌토','카니발']],
+   ['경차 · 세단',['모닝','레이','K5','K8','K9']],
+   ['화물 · 픽업',['PV5','봉고3','타스만']],
+   ['',['아직 못 정했어요']]]},
+ {key:'when',label:'출고 희망',q:'언제쯤 타고 싶으세요?',why:'출고 순서와 대기 기간을 맞춰 보려고 여쭤봐요.',opts:['1개월 안','3개월 안','6개월 안','그냥 알아보는 중']},
+ {key:'area',label:'사는 곳',q:'어디에 사세요?',why:'차 등록 지역에 따라 전기차 보조금이 달라져요.',opts:['청주','세종','충북 (청주 외)','대전','그 밖의 지역'],other:'그 밖의 지역'},
+ {key:'pay',label:'결제',q:'결제는 어떻게 생각하세요?',why:'3칸 견적의 금융 칸을 고객님께 맞춰 채우려고요.',opts:['현금 (일시불)','할부','리스 · 렌트','아직 모르겠어요']},
+ {key:'old',label:'타던 차',q:'지금 타시는 차는요?',why:'처분하시면 순서까지 같이 챙겨 드려요.',opts:['없어요','팔 예정이에요','그대로 둘 거예요']},
+ {key:'from',label:'보고 온 곳',q:'어디서 보고 오셨어요?',why:'제일 도움 된 곳에 글을 더 열심히 올리려고요.',opts:['네이버 블로그','인스타그램','유튜브','쓰레드','당근','지인 소개','기타'],extra:true}
+];
+
+let i=0;
+const A={car:[],when:'',area:'',areaOther:'',pay:'',old:'',from:'',name:'',time:''};
+let justSet='';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const val=k=>{
+  if(k==='car')return A.car.join(', ');
+  if(k==='area')return A.area==='그 밖의 지역'?(A.areaOther||'그 밖의 지역'):A.area;
+  return A[k];
+};
+const done=k=>k==='car'?A.car.length>0:!!A[k];
+const isEV=()=>A.car.some(c=>EVS.includes(c));
+const maybeEV=()=>A.car.some(c=>MAYBE_EV.includes(c));
+
+function renderNote(){
+  const rows=STEPS.map(s=>{const v=val(s.key);return `<dt>${s.label}</dt><dd class="${v?'':'empty'}${justSet===s.key?' new':''}">${v?esc(v):'·'}</dd>`});
+  rows.push(`<dt>호칭</dt><dd class="${A.name?'':'empty'}">${A.name?esc(A.name):'·'}</dd>`);
+  $('#noteList').innerHTML=rows.join('');
+  justSet='';
+}
+
+function chip(t,on){return `<button type="button" class="chip" data-v="${esc(t)}" aria-pressed="${on}">${esc(t)}</button>`}
+
+function renderStep(){
+  const s=STEPS[i];
+  const prog=`<div class="prog">${STEPS.map((_,n)=>`<i class="${n<=i?'on':''}"></i>`).join('')}<i class="${i>=STEPS.length?'on':''}"></i></div>`;
+  let body='';
+  if(s.groups){
+    body=s.groups.map(([g,list])=>`${g?`<div class="group">${g}</div>`:'<div class="group"></div>'}<div class="chips">${list.map(t=>chip(t,A.car.includes(t))).join('')}</div>`).join('');
+  }else{
+    body=`<div class="chips">${s.opts.map(t=>chip(t,A[s.key]===t)).join('')}</div>`;
+    if(s.other&&A.area===s.other)body+=`<input type="text" id="other" placeholder="예: 음성, 진천, 천안" value="${esc(A.areaOther)}">`;
+    if(s.extra)body+=`<label class="f" for="nm">어떻게 불러 드릴까요? (선택)</label><input type="text" id="nm" placeholder="예: 김○○, 성함 없이도 괜찮아요" value="${esc(A.name)}">
+      <label class="f" for="tm">연락 편한 때 (선택)</label><div class="chips" id="tmc">${['평일 낮','저녁 6시 이후','주말','문자로만'].map(t=>chip(t,A.time===t)).join('')}</div>`;
+  }
+  const ev=(s.key==='car'&&(isEV()||maybeEV()))?`<div class="ev">${isEV()?'전기차는':'전기 모델(EV)로 보시면'} 사는 곳 보조금 접수가 먼저예요. <a href="${SUBSIDY}" target="_blank" rel="noopener">우리 지역 보조금 현황 보기</a></div>`:'';
+  $('#q').innerHTML=`${prog}<p class="step">${i+1} / ${STEPS.length}</p><h2>${s.q}</h2><p class="why">${s.why}</p>${body}${ev}
+   <div class="nav">${i>0?'<button type="button" class="btn ghost" id="back">이전</button>':''}<button type="button" class="btn main" id="next" ${done(s.key)?'':'disabled'}>${i===STEPS.length-1?'문의 내용 보기':'다음'}</button></div>`;
+}
+
+function message(){
+  const L=['안녕하세요 이동근 카마스터님! 견적 문의드려요.',''];
+  L.push('· 차종: '+val('car'));
+  L.push('· 출고 희망: '+A.when);
+  L.push('· 사는 곳: '+val('area'));
+  L.push('· 결제: '+A.pay);
+  L.push('· 타던 차: '+A.old);
+  L.push('· 보고 온 곳: '+A.from);
+  if(A.time)L.push('· 연락 편한 때: '+A.time);
+  if(A.name)L.push('· 호칭: '+A.name);
+  L.push('','3칸 견적(할인·지원금·금융)으로 부탁드려요!');
+  return L.join('\n');
+}
+function smsHref(t){const ios=/iP(hone|ad|od)/.test(navigator.userAgent);return `sms:${PHONE}${ios?'&':'?'}body=${encodeURIComponent(t)}`}
+
+function renderResult(){
+  const t=message();
+  $('#q').innerHTML=`<div class="prog">${STEPS.map(()=>'<i class="on"></i>').join('')}<i class="on"></i></div>
+   <h2>문의 내용이 다 채워졌어요</h2>
+   <p class="why">보내 주시면 이 세 칸을 채워서 답장 드려요.</p>
+   <div class="three"><div>순수 할인<small>공식 혜택</small></div><div>정책 지원금<small>보조금 등</small></div><div>선택형 금융<small>${esc(A.pay)}</small></div></div>
+   <textarea id="msg" aria-label="보낼 내용 (고쳐도 돼요)">${esc(t)}</textarea>
+   <div class="send">
+     <a class="btn sms" id="sms" href="${smsHref(t)}">문자로 보내기</a>
+     <button type="button" class="btn kakao" id="kakao">카톡으로 보내기</button>
+     <p class="tip" style="margin:-4px 0 4px;text-align:center">카톡은 내용이 자동 복사돼요. 열린 대화창에 <b>길게 눌러 붙여넣기</b>만 하세요.</p>
+   </div>
+   <div class="toast" id="toast"></div>
+   <p class="tip">문자 앱이 안 열리면 <b>${PHONE_TXT}</b> 로 위 내용을 붙여넣어 보내 주세요.</p>
+   <div class="nav"><button type="button" class="btn ghost" id="back">이전</button><button type="button" class="btn ghost" id="reset">처음부터</button></div>`;
+}
+
+function render(){ i<STEPS.length?renderStep():renderResult(); renderNote(); }
+
+async function copy(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){
+    const ta=$('#msg');if(ta){ta.focus();ta.select()}return false}
+}
+
+document.addEventListener('click',async e=>{
+  const c=e.target.closest('.chip');
+  if(c){
+    const v=c.dataset.v;
+    if(c.closest('#tmc')){A.time=A.time===v?'':v;render();return}
+    const s=STEPS[i];
+    if(s.key==='car'){
+      if(v==='아직 못 정했어요')A.car=A.car.includes(v)?[]:[v];
+      else{A.car=A.car.filter(x=>x!=='아직 못 정했어요');
+        if(A.car.includes(v))A.car=A.car.filter(x=>x!==v);
+        else{A.car.push(v);if(A.car.length>s.multi)A.car.shift()}}
+    }else A[s.key]=v;
+    justSet=s.key;render();
+    if(!s.groups&&!s.other&&!s.extra){setTimeout(()=>{if(STEPS[i]===s){i++;render()}},260)}
+    else if(s.other&&v!==s.other){setTimeout(()=>{if(STEPS[i]===s){i++;render()}},260)}
+    else if(s.other){const o=$('#other');o&&o.focus()}
+    return;
+  }
+  if(e.target.id==='next'){i++;render();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(e.target.id==='back'){i=Math.max(0,i-1);render();return}
+  if(e.target.id==='reset'){Object.assign(A,{car:[],when:'',area:'',areaOther:'',pay:'',old:'',from:'',name:'',time:''});i=0;render();return}
+  if(e.target.id==='smsbtn'){
+    const ok=await copy($('#msg').value);
+    $('#toast').innerHTML=(ok?'복사됐어요! ':'내용을 선택해 두었어요. 길게 눌러 복사해 주세요. ')+'문자 앱에서 받는 사람에 <b>'+PHONE_TXT+'</b>, 내용 칸에 붙여넣기 하시면 돼요.';
+    return;
+  }
+  if(e.target.id==='kakao'){
+    const ok=await copy($('#msg').value);
+    $('#toast').textContent=ok?'복사됐어요! 열린 카톡 대화창에 붙여넣기만 하세요.':'내용을 선택해 두었어요. 길게 눌러 복사한 뒤 카톡에 붙여넣어 주세요.';
+    setTimeout(()=>{location.href=OPENCHAT},ok?400:1500);
+  }
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='msg'&&$('#sms')){$('#sms').href=smsHref(e.target.value)}
+  if(e.target.id==='other'){A.areaOther=e.target.value.trim();renderNote()}
+  if(e.target.id==='nm'){A.name=e.target.value.trim();renderNote()}
+
+});
+render();
+}
+</script>
+</body>
+</html>

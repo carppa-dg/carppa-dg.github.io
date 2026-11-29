@@ -117,6 +117,22 @@ const SUBSIDY='https://claude.ai/artifact/GAn1Y8sfqcVedGdia5dPyS';
 const EVS=['EV3','EV4','EV5','EV6','EV9','PV5'];
 const MAYBE_EV=['레이','봉고3'];
 
+// 어느 글에서 왔는지: 주소 뒤 ?ch=blog&from=글이름 을 읽는다. 저장하지 않고, 고객이 보는 문의 내용에만 한 줄 들어간다.
+const CH={blog:'네이버 블로그',insta:'인스타그램',youtube:'유튜브',threads:'쓰레드',daangn:'당근'};
+const QS=new URLSearchParams(location.search);
+const clean=s=>String(s||'').replace(/[^가-힣A-Za-z0-9 ·_-]/g,'').trim().slice(0,30);
+const SRC=clean(QS.get('from'));
+const CAME=(()=>{
+  const c=CH[QS.get('ch')];if(c)return c;
+  let h='';try{h=new URL(document.referrer).hostname}catch(e){}
+  if(/(^|\.)blog\.naver\.com$/.test(h))return CH.blog;
+  if(/(^|\.)instagram\.com$/.test(h))return CH.insta;
+  if(/(^|\.)(youtube\.com|youtu\.be)$/.test(h))return CH.youtube;
+  if(/(^|\.)threads\.(net|com)$/.test(h))return CH.threads;
+  if(/(^|\.)daangn\.com$/.test(h))return CH.daangn;
+  return '';
+})();
+
 const STEPS=[
  {key:'car',label:'차종',q:'어떤 차를 보고 계세요?',why:'비교 중이시면 2개까지 골라 주세요. EV·GT·특장·택시 모델도 같은 차 이름으로 골라 주시면 돼요.',multi:2,groups:[
    ['전기차',['EV3','EV4','EV5','EV6','EV9']],
@@ -135,7 +151,7 @@ const STEPS=[
 let i=0;
 const RECO='아직 몰라요, 추천해 주세요';
 const PREF_SHORT={'등급(트림) 정했어요':'등급','색상 정했어요':'색상','꼭 넣을 옵션 있어요':'옵션'};
-const A={car:[],pref:[],prefText:'',when:'',area:'',areaOther:'',pay:'',old:'',from:'',name:'',time:''};
+const A={car:[],pref:[],prefText:'',when:'',area:'',areaOther:'',pay:'',old:'',from:CAME,name:'',time:''};
 let justSet='';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -189,6 +205,7 @@ function message(){
   L.push('· 결제: '+A.pay);
   L.push('· 타던 차: '+A.old);
   L.push('· 보고 온 곳: '+A.from);
+  if(SRC)L.push('· 보고 온 글: '+SRC);
   if(A.time)L.push('· 연락 편한 때: '+A.time);
   if(A.name)L.push('· 호칭: '+A.name);
   L.push('','3칸 견적(할인·지원금·금융)으로 부탁드려요!');
@@ -248,7 +265,7 @@ document.addEventListener('click',async e=>{
   }
   if(e.target.id==='next'){i++;render();window.scrollTo({top:0,behavior:'smooth'});return}
   if(e.target.id==='back'){i=Math.max(0,i-1);render();return}
-  if(e.target.id==='reset'){Object.assign(A,{car:[],pref:[],prefText:'',when:'',area:'',areaOther:'',pay:'',old:'',from:'',name:'',time:''});i=0;render();return}
+  if(e.target.id==='reset'){Object.assign(A,{car:[],pref:[],prefText:'',when:'',area:'',areaOther:'',pay:'',old:'',from:CAME,name:'',time:''});i=0;render();return}
   if(e.target.id==='smsbtn'){
     const ok=await copy($('#msg').value);
     $('#toast').innerHTML=(ok?'복사됐어요! ':'내용을 선택해 두었어요. 길게 눌러 복사해 주세요. ')+'문자 앱에서 받는 사람에 <b>'+PHONE_TXT+'</b>, 내용 칸에 붙여넣기 하시면 돼요.';

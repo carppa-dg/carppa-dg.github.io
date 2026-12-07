@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>청주 전기차 보조금 조회 | 카빠 이동근 | 청주 기아 카마스터</title>
+<meta name="description" content="청주 기준 기아 전기차 보조금(국비·지방비)과 실구매가를 휴대폰으로 바로 계산해 보세요.">
+<meta name="theme-color" content="#FBF7EF">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nanum-pen-script@5/index.min.css">
+<style>
+  :root{
+    --paper:#FBF7EF; --paper-dark:#EFE8DA; --ink:#22262B; --ink-sub:#6B6458;
+    --green:#1E5B4A; --green-press:#174739; --red:#C93C1C;
+    --maxw:480px; --bar-h:76px; --badge-h:0px; /* Netlify 배지 공간. GitHub Pages엔 배지가 없어 0 (Netlify면 70px) */ --radius:14px;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-size:16px; line-height:1.65; word-break:keep-all; overflow-wrap:break-word;
+    padding-bottom:calc(var(--bar-h) + var(--badge-h) + env(safe-area-inset-bottom) + 16px);
+  }
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 20px}
+  .icon{width:24px;height:24px;stroke:var(--green);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+  header{padding:28px 0 8px}
+  .tag{display:inline-block; background:var(--green); color:#fff; font-weight:700; font-size:14px; padding:4px 12px; border-radius:999px}
+  h1{font-size:30px; font-weight:900; line-height:1.3; margin:14px 0 6px; letter-spacing:-0.02em}
+  .lead{margin:0; color:var(--ink)}
+  .meta{margin:6px 0 0; color:var(--ink-sub); font-size:15px}
+
+  section{margin-top:28px}
+  h2{font-size:20px; font-weight:900; margin:0 0 12px; display:flex; align-items:center; gap:8px}
+  .step{display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:50%; border:2px solid var(--green); color:var(--green); font-size:15px; font-weight:700}
+
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{
+    min-height:44px; min-width:64px; padding:8px 16px; border-radius:999px;
+    border:2px solid var(--green); background:var(--paper); color:var(--green);
+    font:inherit; font-weight:700; cursor:pointer; transition:background-color .2s, color .2s;
+  }
+  .chip[aria-pressed="true"]{background:var(--green); color:#fff}
+
+  .trims{display:grid; gap:8px}
+  .trim{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    min-height:52px; padding:12px 16px; border-radius:var(--radius);
+    background:var(--paper-dark); border:2px solid transparent; cursor:pointer;
+    transition:border-color .2s;
+  }
+  .trim input{position:absolute; opacity:0; pointer-events:none}
+  .trim:has(input:checked){border-color:var(--green)}
+  .trim:has(input:focus-visible){outline:3px solid var(--green); outline-offset:2px}
+  .trim .name{font-weight:700}
+  .trim .nat{color:var(--ink-sub); font-size:15px; white-space:nowrap}
+  .trim .mark{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink-sub);flex:none;display:flex;align-items:center;justify-content:center}
+  .trim:has(input:checked) .mark{border-color:var(--green); background:var(--green)}
+  .trim:has(input:checked) .mark::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+  .trim-left{display:flex; align-items:center; gap:12px}
+
+  .toggle{display:flex; align-items:flex-start; gap:12px; padding:14px 16px; background:var(--paper-dark); border-radius:var(--radius); cursor:pointer; min-height:52px}
+  .toggle input{width:24px; height:24px; margin:2px 0 0; accent-color:var(--green); flex:none}
+  .toggle small{display:block; color:var(--ink-sub); font-size:15px}
+
+  .result{background:#fff; border:2px solid var(--ink); border-radius:var(--radius); padding:20px}
+  .result .model{font-weight:700; color:var(--ink-sub); font-size:15px; margin:0}
+  .rows{margin:12px 0 0; padding:0; list-style:none}
+  .rows li{display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px dashed var(--ink-sub)}
+  .rows li span:last-child{font-weight:700; white-space:nowrap}
+  .rows .est{font-size:13px; color:var(--ink-sub); font-weight:400; margin-left:4px}
+  .total{display:flex; justify-content:space-between; align-items:flex-end; gap:12px; margin-top:14px}
+  .total .label{font-weight:700}
+  .total .num{font-size:34px; font-weight:900; line-height:1.1; position:relative; white-space:nowrap}
+  .total .num svg{position:absolute; left:-4px; right:-4px; bottom:-10px; width:calc(100% + 8px); height:12px}
+
+  label.field{display:block; font-weight:700; margin:20px 0 6px}
+  .input-row{display:flex; align-items:center; gap:8px}
+  .input-row input{
+    flex:1; min-width:0; min-height:48px; padding:10px 14px; font:inherit; font-size:18px;
+    border:2px solid var(--ink-sub); border-radius:10px; background:var(--paper); color:var(--ink);
+  }
+  .input-row input:focus{outline:none; border-color:var(--green)}
+  .input-row .unit{font-weight:700}
+  .hint{color:var(--ink-sub); font-size:15px; margin:6px 0 0}
+  .err{color:var(--red); font-size:15px; margin:6px 0 0; font-weight:700}
+  .price-out{margin-top:16px; padding:14px 16px; background:var(--paper-dark); border-radius:10px}
+  .price-out p{margin:0}
+  .price-out .big{font-size:24px; font-weight:900}
+
+  table{width:100%; border-collapse:separate; border-spacing:6px 0; table-layout:fixed; margin:0 -6px; width:calc(100% + 12px)}
+  th,td{padding:10px 6px; text-align:center; font-size:15px; background:var(--paper-dark)}
+  thead th{background:var(--green); color:#fff; font-weight:700; border-radius:10px 10px 0 0; font-size:14px; line-height:1.35}
+  tbody tr:last-child td{border-radius:0 0 10px 10px; font-weight:900; font-size:16px}
+  tbody th{background:transparent; text-align:left; font-weight:700; padding-left:0}
+  .cmp-row-label{display:block; color:var(--ink-sub); font-size:13px; font-weight:400}
+  .cmp-cards{display:grid; gap:8px}
+  .cmp-card{background:var(--paper-dark); border-radius:10px; padding:12px 16px}
+  .cmp-card h3{margin:0 0 4px; font-size:16px}
+  .cmp-card p{margin:0; display:flex; justify-content:space-between}
+
+  .notes{margin:0; padding-left:20px}
+  .notes li{margin-bottom:6px}
+  .source{color:var(--ink-sub); font-size:15px}
+  .source a{color:var(--green); font-weight:700; text-underline-offset:3px}
+  .memo{font-family:"Nanum Pen Script",cursive; font-size:21px; line-height:1.35; color:var(--green); margin:28px 0 0; text-align:center; white-space:nowrap}
+  .sign{text-align:center; color:var(--ink-sub); font-size:15px; margin:8px 0 0}
+
+  .bar{
+    position:fixed; left:0; right:0; bottom:0; z-index:10;
+    background:var(--paper); border-top:1px solid var(--paper-dark);
+    /* 아래 --badge-h 만큼 비워 Netlify 배지가 버튼을 가리지 않게 함 */
+    padding:12px 0 calc(12px + var(--badge-h) + env(safe-area-inset-bottom));
+  }
+  .bar .wrap{display:flex; gap:8px}
+  .btn{
+    flex:1; display:flex; align-items:center; justify-content:center; gap:8px;
+    min-height:52px; border-radius:12px; background:var(--green); color:#fff;
+    font-weight:700; font-size:17px; text-decoration:none; transition:background-color .2s;
+  }
+  .btn .icon{stroke:#fff}
+  .btn:hover,.btn:active{background:var(--green-press)}
+  a:focus-visible,.chip:focus-visible,.btn:focus-visible{outline:3px solid var(--green); outline-offset:3px}
+  .btn:focus-visible{outline-color:var(--ink)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .notice{background:var(--paper-dark); border-bottom:1px solid var(--ink-sub)}
+  .notice p{margin:0; padding:10px 20px;font-size:15px; font-weight:700; line-height:1.5}
+  .rows .tbd{color:var(--ink-sub); font-weight:700}
+  .plan2027{margin:10px 0 4px; padding:14px 16px; background:var(--paper-dark); border-radius:var(--radius)}
+  .plan2027 p{margin:0 0 12px; font-weight:700}
+  .plan2027 .btn{width:100%}
+  .total .tbd{font-size:20px; color:var(--ink-sub)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="notice" role="note"><p class="wrap">기준일: 2026-12-07 / 보조금은 예산 소진 시 조기 마감될 수 있음</p></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 12h.01M3 18h.01M3 6h.01M8 12h13M8 18h13M8 6h13"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8M16 14v4M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/></symbol>
+  <symbol id="i-cols" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18M15 3v18"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></symbol>
+</svg>
+
+<header class="wrap">
+  <span class="tag">카빠 상담 노트 · 26.12</span>
+  <h1>청주 전기차 보조금<br>조회</h1>
+  <p class="lead">차를 고르면 청주에서 받을 수 있는 보조금과 실구매가를 바로 계산해요.</p>
+  <p class="meta" id="baseDate"></p>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="h-model">
+    <h2 id="h-model"><span class="step" aria-hidden="true">1</span>차종 고르기</h2>
+    <div class="chips" id="models" role="group" aria-label="차종"></div>
+  </section>
+
+  <section aria-labelledby="h-trim">
+    <h2 id="h-trim"><span class="step" aria-hidden="true">2</span>트림 고르기</h2>
+    <div class="trims" id="trims" role="radiogroup" aria-labelledby="h-trim"></div>
+  </section>
+
+  <section aria-labelledby="h-opt">
+    <h2 id="h-opt"><span class="step" aria-hidden="true">3</span>추가 조건</h2>
+    <label class="toggle">
+      <input type="checkbox" id="convert">
+      <span>내연기관차를 팔거나 폐차하고 전기차로 바꿔요
+        <small>전환지원금(국비+지방비)이 더해질 수 있어요. 개인만 신청할 수 있고, 대상 조건은 상담 때 같이 확인해요.</small>
+      </span>
+    </label>
+  </section>
+
+  <section aria-labelledby="h-result" aria-live="polite">
+    <h2 id="h-result"><svg class="icon" aria-hidden="true"><use href="#i-calc"/></svg>예상 보조금</h2>
+    <div class="result">
+      <p class="model" id="rModel"></p>
+      <ul class="rows">
+        <li><span>국비</span><span id="rNat"></span></li>
+        <li id="rConvRow" hidden><span>전환지원금(국비+지방비)</span><span id="rConv"></span></li>
+        <li><span>청주 지방비(도비+시비)</span><span id="rLoc"></span></li>
+      </ul>
+      <div class="total">
+        <span class="label" id="rTotalLabel">보조금 합계</span>
+        <span class="num" id="rTotal"><span></span>
+          <svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8 C 40 3, 90 11, 130 6 S 185 4, 198 7" stroke="#C93C1C" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+        </span>
+      </div>
+
+      <label class="field" for="price">견적서의 차량 가격</label>
+      <div class="input-row">
+        <input id="price" inputmode="numeric" autocomplete="off" placeholder="예: 4200" aria-describedby="priceHint priceErr">
+        <span class="unit">만 원</span>
+      </div>
+      <p class="hint" id="priceHint">옵션·탁송료를 포함한 금액을 만 원 단위로 적어 주세요.</p>
+      <p class="err" id="priceErr" hidden></p>
+      <div class="price-out" id="priceOut" hidden>
+        <p id="realLabel">예상 실구매가 (차량 가격 − 보조금)</p>
+        <p class="big" id="realPrice"></p>
+        <p class="hint">공식 프로모션이 있으면 기아 공식 조건대로 더 빠져요. 상담 때 함께 적어 드려요.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-cmp" id="cmpSection">
+    <h2 id="h-cmp"><svg class="icon" aria-hidden="true"><use href="#i-cols"/></svg>트림별 보조금 비교</h2>
+    <div id="cmp"></div>
+  </section>
+
+  <section aria-labelledby="h-note">
+    <h2 id="h-note"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>꼭 알아두세요</h2>
+    <ul class="notes">
+      <li><strong>금액은 무공해차 통합누리집의 청주시 차종·모델별 보조금 표 그대로예요.</strong> 통합누리집도 "지자체별 세부 보조금은 공고와 다를 수 있다"고 안내하고 있어요.</li>
+      <li><strong>2026-12-07 통합누리집 기준, 청주 전기승용 일반(개인) 물량은 잔여 0대(마감)로 나와 있어요.</strong> 추가 물량이 나오는지 상담 때 같이 확인해요.
+        <div class="plan2027">
+          <p>2027년 보조금 공고에 맞춰 출고 일정을 미리 잡아 드립니다. 2027년 금액은 공고 후 확정됩니다.</p>
+          <a class="btn js-kakao" href="https://open.kakao.com/o/sPaCiZki" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>카톡 상담</a>
+        </div>
+      </li>
+      <li>신청할 때 탄소중립포인트(에너지) 가입확인서를 꼭 내야 해요. 거주 기간 같은 세부 자격은 청주시 공고를 따라요.</li>
+      <li>청년 첫 차, 다자녀, 차상위 등 추가 지원은 조건이 따로 있어서 이 계산에 넣지 않았어요.</li>
+    </ul>
+    <p class="source" id="sourceText"></p>
+    <p class="memo">잔여 대수는 매일 바뀌어요. 계약 전에 같이 확인해요</p>
+    <p class="sign">카빠 이동근 | 청주 기아 카마스터</p>
+  </section>
+</main>
+
+<nav class="bar" aria-label="상담 연락">
+  <div class="wrap">
+    <a class="btn" id="callBtn" href="tel:01083008575"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>전화 상담</a>
+    <a class="btn" id="kakaoBtn" href="https://carppa-dg.github.io/quote/?ch=subsidy" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>카톡 상담</a>
+  </div>
+</nav>
+
+<script>
+/* ============================================================
+   데이터: 숫자는 여기만 고치면 페이지 전체에 반영돼요.
+   단위: 만 원
+   ============================================================ */
+const CONFIG = {
+  baseDate: "2026-12-07",
+  kakaoUrl: "https://open.kakao.com/o/sPaCiZki",
+  // 하단 고정 '카톡 상담' 버튼은 견적 노트로 연결
+  barKakaoUrl: "https://carppa-dg.github.io/quote/?ch=subsidy",
+};
+
+// 출처: 무공해차 통합누리집 > 지자체별 차종·모델 보조금 > 충청북도 청주시 > 전기승용 (2026-12-07 조회)
+// 칸 순서: [트림 이름, 국비, 지방비, 전환지원금(국비), 전환지원금(지방비)]  단위: 만 원
+// 국비나 지방비를 null로 두면 금액 대신 "상담 시 확인"으로 표시하고 합계에서 빠져요.
+const T = (name, national, local, convNat, convLoc) => ({ name, national, local, convNat, convLoc });
+const MODELS = [
+  { id:"ev3", name:"EV3", trims:[
+    T("스탠다드 2WD",            469, 469,  94, 28),
+    T("롱레인지 2WD 17인치",     555, 555, 100, 30),
+    T("롱레인지 2WD 19인치",     555, 555, 100, 30),
+    T("롱레인지 4WD 19인치",     539, 539, 100, 30),
+    T("GT",                      248, 248,  50, 15),
+  ]},
+  { id:"ev4", name:"EV4", trims:[
+    T("스탠다드 2WD 17인치",     512, 512, 100, 30),
+    T("스탠다드 2WD 19인치",     481, 481,  96, 29),
+    T("롱레인지 2WD 17인치",     555, 555, 100, 30),
+    T("롱레인지 2WD 19인치",     555, 555, 100, 30),
+    T("롱레인지 4WD 19인치",     554, 554, 100, 30),
+    T("롱레인지 GTL 2WD 19인치", 555, 555, 100, 30),
+    T("GT",                      255, 256,  51, 15),
+  ]},
+  { id:"ev5", name:"EV5", trims:[
+    T("스탠다드 2WD 18인치",     456, 456,  91, 27),
+    T("스탠다드 2WD 19인치",     453, 453,  91, 27),
+    T("롱레인지 2WD",            552, 552, 100, 30),
+    T("롱레인지 4WD 18인치",     499, 499, 100, 30),
+    T("롱레인지 4WD 19인치",     493, 493,  99, 30),
+    T("GT",                      232, 232,  46, 14),
+  ]},
+  { id:"ev6", name:"EV6", trims:[
+    T("스탠다드",                501, 501, 100, 30),
+    T("롱레인지 2WD 19인치",     570, 570, 100, 30),
+    T("롱레인지 2WD 20인치",     559, 559, 100, 30),
+    T("롱레인지 4WD 19인치",     561, 561, 100, 30),
+    T("롱레인지 4WD 20인치",     532, 532, 100, 30),
+  ]},
+  { id:"ev9", name:"EV9", trims:[
+    T("스탠다드",                237, 237,  47, 14),
+    T("롱레인지 2WD 19인치",     270, 270,  54, 16),
+    T("롱레인지 2WD 20인치",     268, 268,  54, 16),
+    T("롱레인지 4WD 19인치",     254, 254,  51, 15),
+    T("롱레인지 4WD 21인치",     260, 260,  52, 16),
+    T("롱레인지 GTL 4WD 21인치", 252, 252,  50, 15),
+    T("GT",                      245, 245,  49, 15),
+  ]},
+  { id:"pv5", name:"PV5", trims:[
+    T("패신저 5인승 롱레인지",   458, 458,  92, 28),
+    T("패신저 7인승 롱레인지",   455, 455,  91, 27),
+    T("프라임 롱레인지",         439, 439,  88, 26),
+  ]},
+  { id:"ray", name:"레이 EV", trims:[
+    T("4인승 승용",              457, 457,  91, 27),
+    T("2인승 밴",                457, 457,  91, 27),
+    T("1인승 밴",                457, 457,  91, 27),
+  ]},
+];
+
+/* ============================================================ */
+const $ = s => document.querySelector(s);
+const won = v => v.toLocaleString("ko-KR") + "만 원";
+let state = { model: MODELS[0], trim: 0 };
+
+const TBD = "상담 시 확인";
+const fmt = v => typeof v === "number" ? won(v) : TBD;
+const num = v => typeof v === "number";
+function calc(t){
+  const on = $("#convert").checked;
+  const nat = num(t.national) ? t.national : null;
+  const loc = num(t.local) ? t.local : null;
+  const conv = on ? (nat !== null ? t.convNat || 0 : 0) + (loc !== null ? t.convLoc || 0 : 0) : 0;
+  const cNat = on && nat !== null ? t.convNat || 0 : 0, cLoc = on && loc !== null ? t.convLoc || 0 : 0;
+  return { nat, loc, conv, cNat, cLoc, total:(nat || 0) + (loc || 0) + conv };
+}
+
+function renderModels(){
+  const box = $("#models"); box.innerHTML = "";
+  MODELS.forEach(m => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = m.name;
+    b.setAttribute("aria-pressed", m === state.model);
+    b.onclick = () => { state = { model:m, trim:0 }; renderAll(); };
+    box.appendChild(b);
+  });
+}
+function renderTrims(){
+  const box = $("#trims"); box.innerHTML = "";
+  state.model.trims.forEach((t,i) => {
+    const l = document.createElement("label"); l.className = "trim";
+    l.innerHTML = `<span class="trim-left"><input type="radio" name="trim" value="${i}" ${i===state.trim?"checked":""}><span class="mark" aria-hidden="true"></span><span class="name"></span></span><span class="nat">국비 ${fmt(t.national)}</span>`;
+    l.querySelector(".name").textContent = t.name;
+    l.querySelector("input").onchange = () => { state.trim = i; renderResult(); };
+    box.appendChild(l);
+  });
+}
+function renderResult(){
+  const t = state.model.trims[state.trim], r = calc(t);
+  $("#rModel").textContent = `기아 ${state.model.name} · ${t.name}`;
+  $("#rNat").textContent = fmt(r.nat);
+  $("#rNat").className = r.nat === null ? "tbd" : "";
+  $("#rConvRow").hidden = !r.conv;
+  $("#rConv").textContent = "최대 " + won(r.conv);
+  const noLoc = r.loc === null;
+  $("#rLoc").textContent = fmt(r.loc);
+  $("#rLoc").className = noLoc ? "tbd" : "";
+  const parts = (r.nat === null) + (r.loc === null);
+  $("#rTotalLabel").textContent = parts === 2 ? "보조금 합계" : r.nat === null ? "지방비 합계 (국비 제외)" : noLoc ? "국비 합계 (지방비 제외)" : "보조금 합계";
+  $("#rTotal span").className = parts === 2 ? "tbd" : "";
+  $("#rTotal span").textContent = parts === 2 ? TBD : (r.conv ? "최대 " : "") + won(r.total);
+  renderPrice(); renderCompare();
+}
+function renderPrice(){
+  const raw = $("#price").value.replace(/[^\d]/g,""), err = $("#priceErr"), out = $("#priceOut");
+  if ($("#price").value !== raw) $("#price").value = raw;
+  err.hidden = true; out.hidden = true;
+  if (!raw) return;
+  const p = Number(raw);
+  if (p < 1000 || p > 20000){ err.textContent = "만 원 단위로 적어 주세요. 예: 4,200만 원이면 4200"; err.hidden = false; return; }
+  const r = calc(state.model.trims[state.trim]);
+  const miss = [r.nat === null && "국비", r.loc === null && "지방비"].filter(Boolean);
+  $("#realLabel").textContent = miss.length
+    ? `예상 실구매가 (${miss.join("·")}는 상담 시 확인, 빼지 않고 계산)`
+    : "예상 실구매가 (차량 가격 − 보조금)";
+  $("#realPrice").textContent = "약 " + won(Math.max(p - r.total, 0));
+  out.hidden = false;
+}
+function renderCompare(){
+  const trims = state.model.trims.slice(0,3), sec = $("#cmpSection"), box = $("#cmp");
+  if (trims.length < 2){ sec.hidden = true; return; }
+  sec.hidden = false;
+  const rows = trims.map(t => ({ t, r:calc(t) }));
+  const tbdCell = `<span style="font-size:13px;color:var(--ink-sub);font-weight:700">${TBD}</span>`;
+  if (window.innerWidth < 340){
+    box.innerHTML = `<div class="cmp-cards">${rows.map(({t,r}) => `<div class="cmp-card"><h3>${t.name}</h3><p><span>국비</span><span>${r.nat===null?TBD:won(r.nat+r.cNat)}</span></p><p><span>지방비</span><span>${r.loc===null?TBD:won(r.loc+r.cLoc)}</span></p><p><strong>합계</strong><strong>${won(r.total)}</strong></p></div>`).join("")}</div>`;
+    return;
+  }
+  box.innerHTML = `<table><caption class="sr">${state.model.name} 트림별 보조금 비교 (만 원)</caption>
+    <thead><tr><th scope="col" style="background:transparent;width:22%"><span class="sr">항목</span></th>${rows.map(x=>`<th scope="col">${x.t.name}</th>`).join("")}</tr></thead>
+    <tbody>
+      <tr><th scope="row">국비</th>${rows.map(x=>`<td>${x.r.nat===null?tbdCell:(x.r.nat+x.r.cNat).toLocaleString()}</td>`).join("")}</tr>
+      <tr><th scope="row">지방비</th>${rows.map(x=>`<td>${x.r.loc===null?tbdCell:(x.r.loc+x.r.cLoc).toLocaleString()}</td>`).join("")}</tr>
+      <tr><th scope="row">합계${rows.some(x=>x.r.loc===null||x.r.nat===null)?'<span class="cmp-row-label">확인된 금액만</span>':""}</th>${rows.map(x=>`<td>${x.r.total.toLocaleString()}</td>`).join("")}</tr>
+    </tbody></table><p class="hint">단위: 만 원${state.model.trims.length>3?" · 나머지 트림은 위 2번에서 골라 보세요":""}</p>`;
+}
+function renderAll(){ renderModels(); renderTrims(); renderResult(); }
+
+$("#baseDate").textContent = `기준일 ${CONFIG.baseDate.replaceAll("-",".")} · 청주시 개인 승용 기준`;
+$("#sourceText").innerHTML = `출처: <a href="https://ev.or.kr" target="_blank" rel="noopener">무공해차 통합누리집(ev.or.kr)</a> · 기준일 ${CONFIG.baseDate}`;
+if (CONFIG.kakaoUrl) document.querySelectorAll(".js-kakao").forEach(a => a.href = CONFIG.kakaoUrl);
+if (CONFIG.barKakaoUrl) $("#kakaoBtn").href = CONFIG.barKakaoUrl;
+else if (CONFIG.kakaoUrl) $("#kakaoBtn").href = CONFIG.kakaoUrl;
+else { $("#kakaoBtn").removeAttribute("target"); $("#kakaoBtn").href = "tel:01083008575"; $("#kakaoBtn").setAttribute("aria-label","카톡 상담 (주소 준비 중, 전화로 연결)"); }
+$("#convert").onchange = renderResult;
+$("#price").oninput = renderPrice;
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderCompare, 150); });
+renderAll();
+</script>
+</body>
+</html>
